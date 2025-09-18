@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Amenities - TRI Sikkim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="/user">
+      <i class="fas fa-home"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/user/bookings">
+      <i class="fas fa-list-check"></i>
+      <span>My Bookings</span>
+    </a>
+    <a href="/user/profile">
+      <i class="fas fa-user"></i>
+      <span>Profile</span>
+    </a>
+    <a href="/logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="main-container">
+    <%- include('partials/messages') %>
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-calendar-plus" style="font-size: 48px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px;">Book Facility Amenities</h2>
+      <p style="color: #6b7280; margin: 0;">Select your dates and choose the amenities you need</p>
+    </div>
+    
+    <form action="/user/book" method="POST">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px;">
+        <div class="form-group">
+          <label for="startDate">
+            <i class="fas fa-calendar-day"></i> Start Date
+          </label>
+          <input type="date" id="startDate" name="startDate" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="endDate">
+            <i class="fas fa-calendar-check"></i> End Date
+          </label>
+          <input type="date" id="endDate" name="endDate" required>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 40px;">
+        <h3 style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+          <i class="fas fa-cubes"></i>
+          Available Amenities
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+          <% amenities.forEach(function(amenity) { %>
+            <div class="card">
+              <div style="display: flex; align-items: start; gap: 16px;">
+                <i class="fas fa-cube" style="font-size: 24px; color: #3b82f6; margin-top: 4px;"></i>
+                <div style="flex: 1;">
+                  <h4 style="margin: 0 0 8px 0; color: #1f2937;"><%= amenity.name %></h4>
+                  <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #6b7280;">
+                    <span id="availability_<%= amenity._id %>">
+                      <i class="fas fa-clock" style="color: #f59e0b;"></i> Select dates to check availability
+                    </span>
+                    <span><i class="fas fa-rupee-sign" style="color: #f59e0b;"></i> ₹<%= amenity.price %> per <%= amenity.unit %></span>
+                  </div>
+                  <div class="form-group" style="margin: 0;">
+                    <label for="amenity_<%= amenity._id %>" style="font-size: 14px; margin-bottom: 8px;">
+                      Quantity needed
+                    </label>
+                    <input 
+                      type="number" 
+                      id="amenity_<%= amenity._id %>"
+                      name="amenity_<%= amenity._id %>" 
+                      min="0" 
+                      max="<%= amenity.total %>" 
+                      value="0"
+                      style="width: 100px; margin: 0;"
+                      onchange="updateTotal()"
+                      disabled
+                      data-max="<%= amenity.total %>"
+                    />
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <div style="background: rgba(59, 130, 246, 0.1); border-radius: 12px; padding: 24px; margin-bottom: 30px;">
+        <div style="display: flex; align-items: center; justify-content: between; gap: 16px;">
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 8px 0; color: #1f2937;">
+              <i class="fas fa-calculator"></i> Estimated Total
+            </h4>
+            <p style="margin: 0; color: #6b7280;">Total cost will be calculated based on your selections and booking duration</p>
+          </div>
+          <div id="totalCost" style="font-size: 24px; font-weight: bold; color: #3b82f6;">
+            ₹0
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" style="display: flex; align-items: center; justify-content: center; gap: 12px;">
+        <i class="fas fa-file-invoice"></i>
+        Generate Invoice & Submit Booking Request
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // Pass amenities to JS
+    const amenities = <%- JSON.stringify(amenities) %>;
+    function updateTotal() {
+      let total = 0;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      
+      if (!startDate || !endDate) return;
+      
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      const days = Math.max(1, Math.ceil((end - start) / (1000*60*60*24)) + 1);
+      
+      amenities.forEach(function(amenity) {
+        const count = parseInt(document.getElementById('amenity_' + amenity._id).value) || 0;
+        total += count * amenity.price * days;
+      });
+      
+      document.getElementById('totalCost').textContent = '₹' + total;
+    }
+
+    async function checkAvailability() {
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      
+      if (!startDate || !endDate) {
+        // Reset to initial state
+        amenities.forEach(function(amenity) {
+          document.getElementById('availability_' + amenity._id).innerHTML = 
+            '<i class="fas fa-clock" style="color: #f59e0b;"></i> Select dates to check availability';
+          document.getElementById('amenity_' + amenity._id).disabled = true;
+          document.getElementById('amenity_' + amenity._id).value = 0;
+        });
+        updateTotal();
+        return;
+      }
+      
+      if (new Date(startDate) > new Date(endDate)) {
+  // ...removed alert for production cleanliness...
+        return;
+      }
+      
+      try {
+        // Show loading state
+        amenities.forEach(function(amenity) {
+          document.getElementById('availability_' + amenity._id).innerHTML = 
+            '<i class="fas fa-spinner fa-spin" style="color: #6b7280;"></i> Checking availability...';
+        });
+
+        const response = await fetch('/user/check-availability', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ startDate, endDate })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          // ...removed alert for production cleanliness...
+          return;
+        }
+        
+        // Update availability display and input limits
+        data.availability.forEach(item => {
+          const availabilitySpan = document.getElementById(`availability_${item.id}`);
+          const input = document.getElementById(`amenity_${item.id}`);
+          
+          if (item.available > 0) {
+            availabilitySpan.innerHTML = 
+              `<i class="fas fa-check-circle" style="color: #10b981;"></i> ${item.available}/${item.total} available`;
+            input.disabled = false;
+            input.max = item.available;
+            input.value = Math.min(parseInt(input.value) || 0, item.available);
+          } else {
+            availabilitySpan.innerHTML = 
+              `<i class="fas fa-times-circle" style="color: #ef4444;"></i> Not available`;
+            input.disabled = true;
+            input.value = 0;
+          }
+        });
+        
+        updateTotal();
+      } catch (error) {
+  // ...removed console.error for production cleanliness...
+  // ...removed alert for production cleanliness...
+      }
+    }
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('startDate').min = today;
+    document.getElementById('endDate').min = today;
+    
+    // Update end date minimum when start date changes
+    document.getElementById('startDate').addEventListener('change', function() {
+      document.getElementById('endDate').min = this.value;
+      checkAvailability();
+    });
+    
+    document.getElementById('endDate').addEventListener('change', checkAvailability);
+  </script>
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Node modules
+node_modules/
+
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Test and output files
+test_output.pdf
+
+# Scripts and test scripts
+scripts/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+
+# Backup and temp files
+*.bak
+*.tmp
+
+# Miscellaneous
+notes.txt
+
+# Coverage and build
+coverage/
+dist/
+build/
+
+# npm debug
+npm-debug.log*
+
+# Public JS (empty folder, ignore if not used)
+public/js/

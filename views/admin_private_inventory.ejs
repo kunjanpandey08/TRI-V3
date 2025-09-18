@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Inventory - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="/admin">
+      <i class="fas fa-home"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/admin/requests">
+      <i class="fas fa-inbox"></i>
+      <span>Booking Requests</span>
+    </a>
+    <a href="/admin/amenities">
+      <i class="fas fa-cubes"></i>
+      <span>Manage Amenities</span>
+    </a>
+    <a href="/admin/users">
+      <i class="fas fa-users"></i>
+      <span>Users & Bookings</span>
+    </a>
+    <a href="/logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="main-container">
+    <%- include('partials/messages') %>
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-boxes-stacked" style="font-size: 48px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px; color: #1f2937;">Private Inventory Management</h2>
+      <p style="color: #4b5563; margin: 0;">Track and manage internal inventory and equipment</p>
+    </div>
+
+    <!-- Add New Item Card -->
+    <div class="card" style="margin-bottom: 40px;">
+      <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-plus-circle"></i>
+        Add New Inventory Item
+      </h3>
+      
+      <form action="/admin/private-inventory/add" method="POST">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px;">
+          <div class="form-group">
+            <label for="name">
+              <i class="fas fa-tag"></i> Item Name
+            </label>
+            <input type="text" id="name" name="name" placeholder="e.g., Laptop, Chair, Projector" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="quantity">
+              <i class="fas fa-hashtag"></i> Quantity
+            </label>
+            <input type="number" id="quantity" name="quantity" placeholder="e.g., 10" min="0" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="description">
+              <i class="fas fa-align-left"></i> Description
+            </label>
+            <input type="text" id="description" name="description" placeholder="Optional description">
+          </div>
+        </div>
+        
+        <button type="submit" style="width: auto; display: inline-flex; align-items: center; gap: 8px;">
+          <i class="fas fa-plus"></i>
+          Add Item
+        </button>
+      </form>
+    </div>
+
+    <!-- Inventory List -->
+    <div class="card">
+      <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-list"></i>
+        Current Inventory
+      </h3>
+      
+      <% if (items.length === 0) { %>
+        <div style="text-align: center; padding: 40px; color: #6b7280;">
+          <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 16px; color: #d1d5db;"></i>
+          <h4 style="color: #9ca3af; margin-bottom: 8px;">No inventory items yet</h4>
+          <p style="margin: 0;">Add your first inventory item using the form above.</p>
+        </div>
+      <% } else { %>
+        <div style="display: grid; gap: 20px;">
+          <% items.forEach(function(item) { %>
+            <div class="card" style="margin: 0; border: 1px solid #e5e7eb;">
+              <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start;">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <i class="fas fa-box" style="color: #3b82f6; font-size: 24px;"></i>
+                    <div>
+                      <h4 style="margin: 0; color: #1f2937;"><%= item.name %></h4>
+                      <p style="margin: 4px 0 0 0; color: #6b7280; font-size: 14px;">
+                        <i class="fas fa-clock"></i>
+                        Last updated: <%= item.lastUpdated.toLocaleDateString('en-IN', { 
+                          day: 'numeric', 
+                          month: 'short', 
+                          year: 'numeric' 
+                        }) %>
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <form action="/admin/private-inventory/<%= item._id %>/update" method="POST">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                      <div class="form-group" style="margin: 0;">
+                        <label for="name_<%= item._id %>" style="font-size: 14px;">Item Name</label>
+                        <input 
+                          type="text" 
+                          id="name_<%= item._id %>"
+                          name="name" 
+                          value="<%= item.name %>" 
+                          required
+                          style="margin: 0;"
+                        >
+                      </div>
+                      
+                      <div class="form-group" style="margin: 0;">
+                        <label for="quantity_<%= item._id %>" style="font-size: 14px;">
+                          Quantity
+                          <span style="background: <%= item.quantity > 0 ? '#dcfce7' : '#fee2e2' %>; color: <%= item.quantity > 0 ? '#166534' : '#dc2626' %>; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-left: 8px;">
+                            <%= item.quantity %>
+                          </span>
+                        </label>
+                        <input 
+                          type="number" 
+                          id="quantity_<%= item._id %>"
+                          name="quantity" 
+                          value="<%= item.quantity %>" 
+                          min="0" 
+                          required
+                          style="margin: 0;"
+                        >
+                      </div>
+                      
+                      <div class="form-group" style="margin: 0;">
+                        <label for="description_<%= item._id %>" style="font-size: 14px;">Description</label>
+                        <input 
+                          type="text" 
+                          id="description_<%= item._id %>"
+                          name="description" 
+                          value="<%= item.description || '' %>"
+                          style="margin: 0;"
+                        >
+                      </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                      <button 
+                        type="submit" 
+                        class="btn-secondary" 
+                        style="background: #dcfce7; color: #166534; border-color: #bbf7d0; width: auto; margin: 0; padding: 8px 16px; font-size: 14px;"
+                      >
+                        <i class="fas fa-save"></i>
+                        Update
+                      </button>
+                  </form>
+                  
+                  <form action="/admin/private-inventory/<%= item._id %>/delete" method="POST" style="display: inline;">
+                    <button 
+                      type="submit" 
+                      class="btn-secondary" 
+                      style="background: #fee2e2; color: #dc2626; border-color: #fecaca; width: auto; margin: 0; padding: 8px 16px; font-size: 14px;"
+                      onclick="return confirm('Are you sure you want to delete this inventory item?')"
+                    >
+                      <i class="fas fa-trash"></i>
+                      Delete
+                    </button>
+                  </form>
+                    </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Info Card -->
+    <div style="background: rgba(59, 130, 246, 0.1); border-radius: 12px; padding: 20px; margin-top: 30px;">
+      <div style="display: flex; align-items: start; gap: 12px;">
+        <i class="fas fa-lightbulb" style="color: #3b82f6; margin-top: 2px;"></i>
+        <div>
+          <h4 style="margin: 0 0 8px 0; color: #1f2937;">Inventory Management Tips</h4>
+          <ul style="margin: 0; color: #4b5563; line-height: 1.6; padding-left: 20px;">
+            <li>Keep accurate quantity counts to track asset availability</li>
+            <li>Update descriptions to include model numbers, serial numbers, or conditions</li>
+            <li>Regular audits help maintain inventory accuracy</li>
+            <li>Use clear, descriptive names for easy identification</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice - TRI Sikkim</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav>
+    <a href="/user">
+      <i class="fas fa-home"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/user/book">
+      <i class="fas fa-calendar-plus"></i>
+      <span>Book Amenities</span>
+    </a>
+    <a href="/user/bookings">
+      <i class="fas fa-list-check"></i>
+      <span>My Bookings</span>
+    </a>
+    <a href="/logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="main-container">
+    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-file-invoice" style="font-size: 48px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px;">Booking Invoice</h2>
+      <p style="color: #6b7280; margin: 0;">Review your booking details and confirm your reservation</p>
+    </div>
+
+  <!-- Download PDF Button removed from invoice page -->
+    <!-- Booking Period Card -->
+    <div class="card" style="margin-bottom: 30px;">
+      <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-calendar"></i>
+        Booking Period
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div style="background: rgba(16, 185, 129, 0.1); padding: 16px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-calendar-day" style="color: #10b981; font-size: 24px; margin-bottom: 8px;"></i>
+          <p style="margin: 0; font-weight: 600; color: #1f2937;">Start Date</p>
+          <p style="margin: 8px 0 0 0; color: #10b981; font-size: 18px; font-weight: 500;">
+            <%= new Date(startDate).toLocaleDateString('en-IN', { 
+              weekday: 'short', 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric' 
+            }) %>
+          </p>
+        </div>
+        <div style="background: rgba(245, 158, 11, 0.1); padding: 16px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-calendar-check" style="color: #f59e0b; font-size: 24px; margin-bottom: 8px;"></i>
+          <p style="margin: 0; font-weight: 600; color: #1f2937;">End Date</p>
+          <p style="margin: 8px 0 0 0; color: #f59e0b; font-size: 18px; font-weight: 500;">
+            <%= new Date(endDate).toLocaleDateString('en-IN', { 
+              weekday: 'short', 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric' 
+            }) %>
+          </p>
+        </div>
+        <div style="background: rgba(59, 130, 246, 0.1); padding: 16px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-clock" style="color: #3b82f6; font-size: 24px; margin-bottom: 8px;"></i>
+          <p style="margin: 0; font-weight: 600; color: #1f2937;">Duration</p>
+          <p style="margin: 8px 0 0 0; color: #3b82f6; font-size: 18px; font-weight: 500;">
+            <%= Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 1 %> Days
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoice Details -->
+    <div class="card">
+      <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-list-alt"></i>
+        Booking Details
+      </h3>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th><i class="fas fa-cube"></i> Amenity</th>
+              <th><i class="fas fa-hashtag"></i> Quantity</th>
+              <th><i class="fas fa-rupee-sign"></i> Unit Price</th>
+              <th><i class="fas fa-calendar-day"></i> Days</th>
+              <th><i class="fas fa-calculator"></i> Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% selected.forEach(function(item) { %>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-cube" style="color: #3b82f6;"></i>
+                    <strong><%= item.amenity.name %></strong>
+                  </div>
+                </td>
+                <td>
+                  <span style="background: #e5e7eb; padding: 4px 8px; border-radius: 6px; font-weight: 600;">
+                    <%= item.count %>
+                  </span>
+                </td>
+                <td>
+                  <span style="color: #f59e0b; font-weight: 600;">
+                    ₹<%= item.amenity.price.toLocaleString('en-IN') %>
+                  </span>
+                </td>
+                <td>
+                  <span style="color: #10b981; font-weight: 600;">
+                    <%= item.days %>
+                  </span>
+                </td>
+                <td>
+                  <span style="color: #1f2937; font-weight: 700; font-size: 16px;">
+                    ₹<%= (item.amenity.price * item.count * item.days).toLocaleString('en-IN') %>
+                  </span>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Total Section -->
+      <div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 24px; border-radius: 12px; margin-top: 24px; text-align: center;">
+        <h3 style="margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center; gap: 12px;">
+          <i class="fas fa-calculator"></i>
+          Total Amount
+        </h3>
+        <p style="margin: 0; font-size: 32px; font-weight: 700;">
+          ₹<%= parseFloat(totalCost).toLocaleString('en-IN') %>
+        </p>
+        <p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 14px;">
+          Including all amenities and duration charges
+        </p>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <form action="/user/confirm-booking" method="POST" style="margin-top: 30px;">
+      <input type="hidden" name="startDate" value="<%= startDate %>">
+      <input type="hidden" name="endDate" value="<%= endDate %>">
+      <input type="hidden" name="totalCost" value="<%= totalCost %>">
+      <% selected.forEach(function(item) { %>
+        <input type="hidden" name="amenity_<%= item.amenity._id %>" value="<%= item.count %>">
+      <% }); %>
+      
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <button type="submit" style="flex: 2; min-width: 200px; display: flex; align-items: center; justify-content: center; gap: 12px;">
+          <i class="fas fa-check-circle"></i>
+          Confirm Booking & Send for Approval
+        </button>
+        
+        <a href="/user/book" class="btn-secondary" style="flex: 1; min-width: 150px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;">
+          <i class="fas fa-arrow-left"></i>
+          Back to Booking
+        </a>
+      </div>
+    </form>
+
+    <!-- Info Notice -->
+    <div style="background: rgba(59, 130, 246, 0.1); border-radius: 12px; padding: 20px; margin-top: 30px;">
+      <div style="display: flex; align-items: start; gap: 12px;">
+        <i class="fas fa-info-circle" style="color: #3b82f6; margin-top: 2px;"></i>
+        <div>
+          <h4 style="margin: 0 0 8px 0; color: #1f2937;">Important Notice</h4>
+          <p style="margin: 0; color: #6b7280; line-height: 1.5;">
+            Your booking request will be sent to the administration for approval. You will receive a confirmation once your booking is reviewed and approved. Please ensure all details are correct before confirming.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

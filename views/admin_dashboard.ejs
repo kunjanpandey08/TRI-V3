@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<he    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-shield-alt" style="font-size: 64px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px; color: #1f2937;">Admin Dashboard</h2>
+      <p style="color: #4b5563; margin: 0;">Manage facilities, bookings, and system operations</p>
+    </div> <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - TRI Sikkim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="/admin/requests">
+      <i class="fas fa-inbox"></i>
+      <span>Booking Requests</span>
+    </a>
+    <a href="/admin/amenities">
+      <i class="fas fa-cubes"></i>
+      <span>Manage Amenities</span>
+    </a>
+    <a href="/admin/private-inventory">
+      <i class="fas fa-boxes-stacked"></i>
+      <span>Private Inventory</span>
+    </a>
+    <a href="/admin/users">
+      <i class="fas fa-users"></i>
+      <span>Users & Bookings</span>
+    </a>
+    <a href="/logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="main-container">
+    <%- include('partials/messages') %>
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-shield-alt" style="font-size: 64px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px; color: #1f2937;">Administrator Dashboard</h2>
+      <p style="color: #4b5563; margin: 0;">Manage facilities, bookings, and system operations</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 40px;">
+  <!-- Admin booking feature removed as requested -->
+    <div style="margin-top: 40px; text-align: center;">
+      <form action="/admin/bookings/report" method="GET" style="display: inline-block;">
+        <label for="month">Download Monthly Report:</label>
+        <input type="month" id="month" name="month" required>
+        <button type="submit" class="btn-secondary"><i class="fas fa-download"></i> Download CSV</button>
+      </form>
+    </div>
+      <div class="card">
+        <div style="text-align: center;">
+          <i class="fas fa-inbox" style="font-size: 48px; color: #f59e0b; margin-bottom: 16px;"></i>
+          <h3 style="margin-bottom: 12px; color: #1f2937;">Booking Requests</h3>
+          <p style="color: #4b5563; margin-bottom: 20px;">Review and approve pending facility booking requests from users.</p>
+          <a href="/admin/requests" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-right"></i>
+            Manage Requests
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="text-align: center;">
+          <i class="fas fa-cubes" style="font-size: 48px; color: #10b981; margin-bottom: 16px;"></i>
+          <h3 style="margin-bottom: 12px; color: #1f2937;">Amenities</h3>
+          <p style="color: #4b5563; margin-bottom: 20px;">Add, edit, and manage facility amenities and their availability.</p>
+          <a href="/admin/amenities" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-right"></i>
+            Manage Amenities
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="text-align: center;">
+          <i class="fas fa-boxes-stacked" style="font-size: 48px; color: #8b5cf6; margin-bottom: 16px;"></i>
+          <h3 style="margin-bottom: 12px; color: #1f2937;">Private Inventory</h3>
+          <p style="color: #4b5563; margin-bottom: 20px;">Track and manage internal inventory and equipment.</p>
+          <a href="/admin/private-inventory" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-right"></i>
+            View Inventory
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="text-align: center;">
+          <i class="fas fa-users" style="font-size: 48px; color: #ef4444; margin-bottom: 16px;"></i>
+          <h3 style="margin-bottom: 12px; color: #1f2937;">Users & Bookings</h3>
+          <p style="color: #4b5563; margin-bottom: 20px;">View all users and their booking history and statistics.</p>
+          <a href="/admin/users" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-right"></i>
+            View Users
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: rgba(59, 130, 246, 0.1); border-radius: 12px; padding: 24px; margin-top: 40px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <i class="fas fa-lightbulb" style="font-size: 24px; color: #3b82f6;"></i>
+        <div>
+          <h4 style="margin: 0 0 8px 0; color: #1f2937;">Administrative Tips</h4>
+          <p style="margin: 0; color: #4b5563;">Regularly review booking requests to maintain efficient facility usage. Keep amenity information updated for better user experience.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

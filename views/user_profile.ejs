@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile - TRI Sikkim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="/user">
+      <i class="fas fa-home"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/user/book">
+      <i class="fas fa-calendar-plus"></i>
+      <span>Book Amenities</span>
+    </a>
+    <a href="/user/bookings">
+      <i class="fas fa-list-check"></i>
+      <span>My Bookings</span>
+    </a>
+    <a href="/logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="main-container">
+    <%- include('partials/messages') %>
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-user-circle" style="font-size: 48px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px;">User Profile</h2>
+      <p style="color: #6b7280; margin: 0;">Manage your account information and view booking history</p>
+    </div>
+
+    <!-- Profile Information Card -->
+    <div class="card" style="margin-bottom: 40px;">
+      <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-id-card"></i>
+        Account Information
+      </h3>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
+        <div style="background: rgba(59, 130, 246, 0.1); padding: 20px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-user" style="color: #3b82f6; font-size: 32px; margin-bottom: 12px;"></i>
+          <p style="margin: 0 0 8px 0; font-weight: 600; color: #1f2937;">Username</p>
+          <p style="margin: 0; color: #3b82f6; font-size: 18px; font-weight: 500;"><%= user.username %></p>
+        </div>
+        
+        <div style="background: rgba(16, 185, 129, 0.1); padding: 20px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-user-tag" style="color: #10b981; font-size: 32px; margin-bottom: 12px;"></i>
+          <p style="margin: 0 0 8px 0; font-weight: 600; color: #1f2937;">Account Type</p>
+          <p style="margin: 0; color: #10b981; font-size: 18px; font-weight: 500; text-transform: capitalize;"><%= user.role %></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Statistics -->
+    <div class="card" style="margin-bottom: 40px;">
+      <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-chart-bar"></i>
+        Booking Statistics
+      </h3>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">
+        <div style="background: rgba(59, 130, 246, 0.1); padding: 16px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-calendar-check" style="color: #3b82f6; font-size: 24px; margin-bottom: 8px;"></i>
+          <p style="margin: 0; font-weight: 600; color: #1f2937; font-size: 14px;">Total Bookings</p>
+          <p style="margin: 4px 0 0 0; color: #3b82f6; font-size: 24px; font-weight: 700;"><%= bookings.length %></p>
+        </div>
+        
+        <div style="background: rgba(16, 185, 129, 0.1); padding: 16px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-check-circle" style="color: #10b981; font-size: 24px; margin-bottom: 8px;"></i>
+          <p style="margin: 0; font-weight: 600; color: #1f2937; font-size: 14px;">Approved</p>
+          <p style="margin: 4px 0 0 0; color: #10b981; font-size: 24px; font-weight: 700;">
+            <%= bookings.filter(b => b.status === 'approved').length %>
+          </p>
+        </div>
+        
+        <div style="background: rgba(245, 158, 11, 0.1); padding: 16px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-clock" style="color: #f59e0b; font-size: 24px; margin-bottom: 8px;"></i>
+          <p style="margin: 0; font-weight: 600; color: #1f2937; font-size: 14px;">Pending</p>
+          <p style="margin: 4px 0 0 0; color: #f59e0b; font-size: 24px; font-weight: 700;">
+            <%= bookings.filter(b => b.status === 'pending').length %>
+          </p>
+        </div>
+        
+        <div style="background: rgba(239, 68, 68, 0.1); padding: 16px; border-radius: 12px; text-align: center;">
+          <i class="fas fa-times-circle" style="color: #ef4444; font-size: 24px; margin-bottom: 8px;"></i>
+          <p style="margin: 0; font-weight: 600; color: #1f2937; font-size: 14px;">Rejected</p>
+          <p style="margin: 4px 0 0 0; color: #ef4444; font-size: 24px; font-weight: 700;">
+            <%= bookings.filter(b => b.status === 'rejected').length %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking History -->
+    <div class="card">
+      <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-history"></i>
+        Booking History
+      </h3>
+      
+      <% if (bookings.length === 0) { %>
+        <div style="text-align: center; padding: 40px; color: #6b7280;">
+          <i class="fas fa-calendar-times" style="font-size: 48px; margin-bottom: 16px; color: #d1d5db;"></i>
+          <h4 style="color: #9ca3af; margin-bottom: 8px;">No booking history</h4>
+          <p style="margin: 0 0 20px 0;">You haven't made any bookings yet. Start by booking some amenities!</p>
+          <a href="/user/book" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-plus"></i>
+            Make Your First Booking
+          </a>
+        </div>
+      <% } else { %>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th><i class="fas fa-hashtag"></i> Booking ID</th>
+                <th><i class="fas fa-cubes"></i> Amenities</th>
+                <th><i class="fas fa-calendar"></i> Dates</th>
+                <th><i class="fas fa-info-circle"></i> Status</th>
+                <th><i class="fas fa-rupee-sign"></i> Total Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% bookings.forEach(function(booking) { %>
+                <tr>
+                  <td>
+                    <span style="font-family: monospace; background: #f3f4f6; padding: 4px 8px; border-radius: 6px; font-size: 12px;">
+                      <%= booking._id.toString().substring(0, 8) %>...
+                    </span>
+                  </td>
+                  <td>
+                    <% booking.amenities.forEach(function(a, index) { %>
+                      <div style="margin-bottom: <%= index < booking.amenities.length - 1 ? '4px' : '0' %>;">
+                        <i class="fas fa-cube" style="color: #3b82f6; margin-right: 4px;"></i>
+                        <%= a.amenity.name %> (x<%= a.count %>)
+                      </div>
+                    <% }); %>
+                  </td>
+                  <td>
+                    <div style="font-size: 14px;">
+                      <%= booking.startDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                      <br>to<br>
+                      <%= booking.endDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                    </div>
+                  </td>
+                  <td>
+                    <% 
+                      let statusColor = '#6b7280';
+                      let statusIcon = 'fas fa-clock';
+                      if (booking.status === 'approved') { 
+                        statusColor = '#10b981'; 
+                        statusIcon = 'fas fa-check-circle';
+                      } else if (booking.status === 'rejected') { 
+                        statusColor = '#ef4444'; 
+                        statusIcon = 'fas fa-times-circle';
+                      }
+                    %>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 12px; background: <%= statusColor %>15; color: <%= statusColor %>; font-weight: 500; font-size: 12px; text-transform: capitalize;">
+                      <i class="<%= statusIcon %>"></i>
+                      <%= booking.status %>
+                    </span>
+                  </td>
+                  <td>
+                    <span style="font-weight: 600; color: #1f2937;">
+                      ₹<%= booking.totalCost.toLocaleString('en-IN') %>
+                    </span>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 30px;">
+      <a href="/user/book" class="btn-secondary" style="flex: 1; min-width: 200px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; border: none;">
+        <i class="fas fa-plus"></i>
+        Book New Amenities
+      </a>
+      
+      <a href="/user/bookings" class="btn-secondary" style="flex: 1; min-width: 200px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;">
+        <i class="fas fa-list"></i>
+        View All Bookings
+      </a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings - TRI Sikkim</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="/user">
+      <i class="fas fa-home"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/user/book">
+      <i class="fas fa-calendar-plus"></i>
+      <span>Book Amenities</span>
+    </a>
+    <a href="/user/profile">
+      <i class="fas fa-user"></i>
+      <span>Profile</span>
+    </a>
+    <a href="/logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="main-container">
+    <%- include('partials/messages') %>
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-list-check" style="font-size: 48px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px;">My Bookings</h2>
+      <p style="color: #6b7280; margin: 0;">Track your facility reservations and their status</p>
+    </div>
+
+    <% if (bookings.length === 0) { %>
+      <div style="text-align: center; padding: 60px 20px; color: #6b7280;">
+        <i class="fas fa-calendar-times" style="font-size: 64px; margin-bottom: 20px; color: #d1d5db;"></i>
+        <h3 style="color: #9ca3af; margin-bottom: 16px;">No bookings yet</h3>
+        <p style="margin-bottom: 30px;">You haven't made any facility bookings. Start by booking some amenities!</p>
+        <a href="/user/book" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+          <i class="fas fa-plus"></i>
+          Make Your First Booking
+        </a>
+      </div>
+    <% } else { %>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th><i class="fas fa-hashtag"></i> Booking ID</th>
+              <th><i class="fas fa-cubes"></i> Amenities</th>
+              <th><i class="fas fa-calendar"></i> Dates</th>
+              <th><i class="fas fa-info-circle"></i> Status</th>
+              <th><i class="fas fa-rupee-sign"></i> Total Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(function(booking) { %>
+              <tr>
+                <td>
+                  <span style="font-family: monospace; background: #f3f4f6; padding: 4px 8px; border-radius: 6px; font-size: 12px;">
+                    <%= booking._id.toString().substring(0, 8) %>...
+                  </span>
+                </td>
+                <td>
+                  <% booking.amenities.forEach(function(a, index) { %>
+                    <div style="margin-bottom: <%= index < booking.amenities.length - 1 ? '8px' : '0' %>;">
+                      <i class="fas fa-cube" style="color: #3b82f6; margin-right: 6px;"></i>
+                      <strong><%= a.amenity.name %></strong>
+                      <span style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-left: 8px;">
+                        x<%= a.count %>
+                      </span>
+                    </div>
+                  <% }); %>
+                </td>
+                <td>
+                  <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div style="font-size: 14px;">
+                      <i class="fas fa-calendar-day" style="color: #10b981; margin-right: 6px;"></i>
+                      <%= booking.startDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                    </div>
+                    <div style="font-size: 14px;">
+                      <i class="fas fa-calendar-check" style="color: #f59e0b; margin-right: 6px;"></i>
+                      <%= booking.endDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <% 
+                    let statusColor = '#6b7280';
+                    let statusIcon = 'fas fa-clock';
+                    if (booking.status === 'approved') { 
+                      statusColor = '#10b981'; 
+                      statusIcon = 'fas fa-check-circle';
+                    } else if (booking.status === 'rejected') { 
+                      statusColor = '#ef4444'; 
+                      statusIcon = 'fas fa-times-circle';
+                    }
+                  %>
+                  <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; background: <%= statusColor %>15; color: <%= statusColor %>; font-weight: 500; font-size: 13px; text-transform: capitalize;">
+                    <i class="<%= statusIcon %>"></i>
+                    <%= booking.status %>
+                  </span>
+                </td>
+                <td>
+                  <span style="font-weight: 600; color: #1f2937; font-size: 16px;">
+                    ₹<%= booking.totalCost.toLocaleString('en-IN') %>
+                  </span>
+                  <% if (booking.status === 'rejected' && booking.rejectionReason) { %>
+                    <div style="color: #ef4444; font-size: 13px; margin-top: 4px;">
+                      <i class="fas fa-info-circle"></i> Reason: <%= booking.rejectionReason %>
+                    </div>
+                  <% } %>
+                  <!-- Cancel button for superadmin removed -->
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="background: rgba(59, 130, 246, 0.1); border-radius: 12px; padding: 20px; margin-top: 30px; text-align: center;">
+        <i class="fas fa-info-circle" style="color: #3b82f6; margin-right: 8px;"></i>
+        <strong>Booking Summary:</strong> 
+        Total Bookings: <%= bookings.length %> | 
+        Pending: <%= bookings.filter(b => b.status === 'pending').length %> | 
+        Approved: <%= bookings.filter(b => b.status === 'approved').length %> | 
+        Rejected: <%= bookings.filter(b => b.status === 'rejected').length %>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Booking Requests - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/messages') %>
+  <h2>Booking Requests</h2>
+  <table border="1" cellpadding="8">
+    <tr>
+      <th>User</th>
+      <th>Amenities</th>
+      <th>Dates</th>
+      <th>Total Cost</th>
+      <th>Status</th>
+      <th>Approved By</th>
+      <th>Cancelled By</th>
+      <th>Action</th>
+    </tr>
+    <% requests.forEach(function(req) { %>
+      <tr>
+        <td><%= req.user.username %></td>
+        <td>
+          <% req.amenities.forEach(function(a) { %>
+            <%= a.amenity.name %> (x<%= a.count %>)<br>
+          <% }); %>
+        </td>
+        <td><%= req.startDate.toDateString() %> to <%= req.endDate.toDateString() %></td>
+        <td>₹<%= req.totalCost %></td>
+        <td><%= req.status %></td>
+        <td><%= req.approvedBy ? req.approvedBy.username : '' %></td>
+        <td><%= req.cancelledBy ? req.cancelledBy.username : '' %></td>
+        <td>
+          <% if (req.status === 'pending') { %>
+            <form action="/admin/requests/<%= req._id %>/approve" method="POST" style="display:inline;">
+              <button type="submit">Approve</button>
+            </form>
+            <form action="/admin/requests/<%= req._id %>/reject" method="POST" style="display:inline;">
+              <input type="text" name="rejectionReason" placeholder="Reason for rejection" required style="margin-bottom:4px;max-width:140px;">
+              <button type="submit">Reject</button>
+            </form>
+          <% } %>
+          <% if (req.status === 'approved' && typeof session !== 'undefined' && session.role === 'superadmin') { %>
+            <form action="/admin/requests/<%= req._id %>/cancel" method="POST" style="display:inline;">
+              <button type="submit" style="background:#ef4444;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;">
+                <i class="fas fa-ban"></i> Cancel
+              </button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }); %>
+  </table>
+  <nav>
+    <a href="/admin"><i class="fa-solid fa-house"></i>Dashboard</a>
+    <a href="/admin/amenities"><i class="fa-solid fa-cubes"></i>Manage Amenities</a>
+    <a href="/admin/private-inventory"><i class="fa-solid fa-boxes-stacked"></i>Private Inventory</a>
+    <a href="/admin/users"><i class="fa-solid fa-users"></i>All Users & Bookings</a>
+    <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+  </nav>
+</body>
+</html>

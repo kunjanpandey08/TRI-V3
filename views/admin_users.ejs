@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Users & Bookings - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <a href="/admin">
+      <i class="fas fa-home"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/admin/requests">
+      <i class="fas fa-inbox"></i>
+      <span>Booking Requests</span>
+    </a>
+    <a href="/admin/amenities">
+      <i class="fas fa-cubes"></i>
+      <span>Manage Amenities</span>
+    </a>
+    <a href="/admin/private-inventory">
+      <i class="fas fa-boxes-stacked"></i>
+      <span>Private Inventory</span>
+    </a>
+    <a href="/logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="main-container">
+    <%- include('partials/messages') %>
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+      <i class="fas fa-users" style="font-size: 48px; color: #3b82f6; margin-bottom: 16px;"></i>
+      <h2 style="margin-bottom: 8px; color: #1f2937;">Users & Bookings Overview</h2>
+      <p style="color: #4b5563; margin: 0;">Monitor all users and their booking activities</p>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px;">
+      <div class="card" style="text-align: center; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; margin: 0;">
+        <i class="fas fa-users" style="font-size: 32px; margin-bottom: 12px;"></i>
+        <h3 style="margin: 0 0 8px 0; font-size: 24px;"><%= users.length %></h3>
+        <p style="margin: 0; opacity: 0.9;">Total Users</p>
+      </div>
+      
+      <div class="card" style="text-align: center; background: linear-gradient(135deg, #10b981, #065f46); color: white; margin: 0;">
+        <i class="fas fa-user-tie" style="font-size: 32px; margin-bottom: 12px;"></i>
+        <h3 style="margin: 0 0 8px 0; font-size: 24px;"><%= users.filter(u => u.role === 'admin').length %></h3>
+        <p style="margin: 0; opacity: 0.9;">Administrators</p>
+      </div>
+      
+      <div class="card" style="text-align: center; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; margin: 0;">
+        <i class="fas fa-user" style="font-size: 32px; margin-bottom: 12px;"></i>
+        <h3 style="margin: 0 0 8px 0; font-size: 24px;"><%= users.filter(u => u.role === 'user').length %></h3>
+        <p style="margin: 0; opacity: 0.9;">Regular Users</p>
+      </div>
+      
+      <div class="card" style="text-align: center; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; margin: 0;">
+        <i class="fas fa-calendar-check" style="font-size: 32px; margin-bottom: 12px;"></i>
+        <h3 style="margin: 0 0 8px 0; font-size: 24px;"><%= bookings.length %></h3>
+        <p style="margin: 0; opacity: 0.9;">Total Bookings</p>
+      </div>
+    </div>
+
+    <!-- Users List -->
+    <div class="card">
+      <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-list-ul"></i>
+        User Details & Booking History
+      </h3>
+      
+      <% if (users.length === 0) { %>
+        <div style="text-align: center; padding: 40px; color: #4b5563;">
+          <i class="fas fa-user-times" style="font-size: 48px; margin-bottom: 16px; color: #9ca3af;"></i>
+          <h4 style="color: #6b7280; margin-bottom: 8px;">No users found</h4>
+          <p style="margin: 0;">No users have been registered yet.</p>
+        </div>
+      <% } else { %>
+        <div style="display: grid; gap: 24px;">
+          <% users.forEach(function(user) { %>
+            <% const userBookings = bookings.filter(b => b.user && b.user._id.toString() === user._id.toString()); %>
+            <div class="card" style="margin: 0; border: 1px solid #e5e7eb;">
+              <!-- User Header -->
+              <div style="display: flex; align-items: center; justify-content: between; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f3f4f6;">
+                <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                  <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px;">
+                    <%= user.username.charAt(0).toUpperCase() %>
+                  </div>
+                  <div>
+                    <h4 style="margin: 0; color: #1f2937; display: flex; align-items: center; gap: 8px;">
+                      <i class="fas fa-user"></i>
+                      <%= user.username %>
+                    </h4>
+                    <p style="margin: 4px 0 0 0; color: #4b5563; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+                      <i class="fas fa-user-tag"></i>
+                      <% let roleBg = user.role === 'admin' ? '#dcfce7' : '#dbeafe'; %>
+                      <% let roleColor = user.role === 'admin' ? '#166534' : '#1e40af'; %>
+                      <span style="background-color: '<%= roleBg %>'; color: '<%= roleColor %>'; padding: 2px 8px; border-radius: 12px; font-size: 12px; text-transform: capitalize;">
+                        <%= user.role %>
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                
+                <div style="text-align: right;">
+                  <p style="margin: 0; color: #4b5563; font-size: 14px;">Bookings Made</p>
+                  <p style="margin: 4px 0 0 0; font-size: 24px; font-weight: 700; color: #3b82f6;"><%= userBookings.length %></p>
+                </div>
+              </div>
+
+              <!-- Booking Statistics -->
+              <% if (userBookings.length > 0) { %>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                  <div style="background: rgba(59, 130, 246, 0.1); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; font-size: 12px; color: #4b5563;">Total</p>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: #3b82f6;"><%= userBookings.length %></p>
+                  </div>
+                  <div style="background: rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; font-size: 12px; color: #4b5563;">Approved</p>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: #10b981;"><%= userBookings.filter(b => b.status === 'approved').length %></p>
+                  </div>
+                  <div style="background: rgba(245, 158, 11, 0.1); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; font-size: 12px; color: #4b5563;">Pending</p>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: #f59e0b;"><%= userBookings.filter(b => b.status === 'pending').length %></p>
+                  </div>
+                  <div style="background: rgba(239, 68, 68, 0.1); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; font-size: 12px; color: #4b5563;">Rejected</p>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: #ef4444;"><%= userBookings.filter(b => b.status === 'rejected').length %></p>
+                  </div>
+                </div>
+
+                <!-- Recent Bookings -->
+                <div>
+                  <h5 style="margin: 0 0 12px 0; color: #1f2937; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-history"></i>
+                    Recent Bookings
+                  </h5>
+                  <div style="display: grid; gap: 8px; max-height: 200px; overflow-y: auto;">
+                    <% userBookings.slice(0, 5).forEach(function(booking) { %>
+                      <div style="background: #f8fafc; padding: 12px; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                        <div style="display: flex; justify-content: between; align-items: start; gap: 12px;">
+                          <div style="flex: 1;">
+                            <p style="margin: 0 0 4px 0; font-size: 14px; color: #1f2937; font-weight: 500;">
+                              <%= booking.startDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %> - 
+                              <%= booking.endDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                            </p>
+                            <p style="margin: 0 0 4px 0; font-size: 13px; color: #4b5563;">
+                              <%= booking.amenities.map(a => a.amenity.name + ' (x' + a.count + ')').join(', ') %>
+                            </p>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                              <% 
+                                let statusColor = '#6b7280';
+                                let statusIcon = 'fas fa-clock';
+                                if (booking.status === 'approved') { 
+                                  statusColor = '#10b981'; 
+                                  statusIcon = 'fas fa-check-circle';
+                                } else if (booking.status === 'rejected') { 
+                                  statusColor = '#ef4444'; 
+                                  statusIcon = 'fas fa-times-circle';
+                                }
+                              %>
+                              <% let statusTextColor = '#fff'; %>
+                              <% if (booking.status === 'approved') { statusTextColor = '#10b981'; } %>
+                              <% if (booking.status === 'rejected') { statusTextColor = '#ef4444'; } %>
+                              <% if (booking.status === 'cancelled') { statusTextColor = '#6366f1'; } %>
+                              <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 8px; background-color: #f3f4f6; color: <%= statusTextColor %>; font-weight: 500; font-size: 11px; text-transform: capitalize; border: 1px solid <%= statusTextColor %>;">
+                                <i class="<%= statusIcon %>"></i>
+                                <%= booking.status %>
+                              </span>
+                              <span style="font-weight: 600; color: #1f2937; font-size: 14px;">
+                                ₹<%= booking.totalCost.toLocaleString('en-IN') %>
+                              </span>
+                              <% if (typeof session !== 'undefined' && session.role === 'superadmin' && booking.status === 'approved') { %>
+                                <form method="POST" action="/admin/requests/<%= booking._id %>/cancel" style="display:inline; margin-left:10px;">
+                                  <button type="submit" style="background:#ef4444;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;">
+                                    <i class="fas fa-ban"></i> Cancel
+                                  </button>
+                                </form>
+                              <% } %>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    <% }); %>
+                    <% if (userBookings.length > 5) { %>
+                      <p style="margin: 8px 0 0 0; text-align: center; color: #4b5563; font-size: 12px;">
+                        ... and <%= userBookings.length - 5 %> more bookings
+                      </p>
+                    <% } %>
+                  </div>
+                </div>
+              <% } else { %>
+                <div style="text-align: center; padding: 20px; color: #4b5563; background: #f8fafc; border-radius: 8px;">
+                  <i class="fas fa-calendar-times" style="font-size: 24px; margin-bottom: 8px; color: #9ca3af;"></i>
+                  <p style="margin: 0; font-size: 14px;">No bookings made yet</p>
+                </div>
+              <% } %>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Info Card -->
+    <div style="background: rgba(59, 130, 246, 0.1); border-radius: 12px; padding: 20px; margin-top: 30px;">
+      <div style="display: flex; align-items: start; gap: 12px;">
+        <i class="fas fa-info-circle" style="color: #3b82f6; margin-top: 2px;"></i>
+        <div>
+          <h4 style="margin: 0 0 8px 0; color: #1f2937;">User Management Overview</h4>
+          <p style="margin: 0; color: #4b5563; line-height: 1.6;">
+            This page provides a comprehensive view of all registered users and their booking activities. Use this information to monitor user engagement, identify active users, and track booking patterns for better facility management.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
